@@ -669,6 +669,8 @@ class StockDataManager:
 
 
 stock_manager = StockDataManager()
+app.state.stock_manager = stock_manager
+app.state.stock_catalog = STOCKS
 
 
 
@@ -912,10 +914,35 @@ from api.trading import router as trading_router
 from api.auth import router as auth_router
 
 
-
 app.include_router(trading_router)
-
 app.include_router(auth_router)
+from api.analytics import router as analytics_router
+from api.alerts import alert_monitor, router as alerts_router
+from api.news import router as news_router
+
+app.include_router(analytics_router)
+app.include_router(alerts_router)
+app.include_router(news_router)
+
+
+@app.on_event("startup")
+async def start_alert_monitor():
+    stop_event = asyncio.Event()
+    app.state.alert_stop_event = stop_event
+    app.state.alert_monitor_task = asyncio.create_task(alert_monitor(app, stop_event))
+
+
+@app.on_event("shutdown")
+async def stop_alert_monitor():
+    stop_event = getattr(app.state, "alert_stop_event", None)
+    task = getattr(app.state, "alert_monitor_task", None)
+    if stop_event and task:
+        stop_event.set()
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
 
 
 

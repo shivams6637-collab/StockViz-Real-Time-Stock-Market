@@ -22,6 +22,7 @@ The backend requirements list includes:
 - nsepy
 - requests
 - TA-Lib (manual wheel noted in requirements)
+- PyMongo, PyJWT, pwdlib[argon2], email-validator, python-dotenv (direct runtime dependencies used by auth and MongoDB)
 
 ## Frontend Dependencies
 

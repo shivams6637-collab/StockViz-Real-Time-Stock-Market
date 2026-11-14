@@ -18,6 +18,13 @@ StockViz is a modern, responsive web application for real-time stock market data
 - Interactive tooltips with price and volume information
 - Volume analysis chart
 - Real-time data updates with automatic reconnection handling
+- Historical RSI, MACD, SMA, EMA and Bollinger Band analysis
+- Simulated paper orders, holdings, portfolio valuation and trade history
+- Provider-backed stock screening, side-by-side comparison and sector/company heatmap
+- Authenticated price alerts with one-time trigger history
+- Company and market news when Yahoo Finance has provider stories available
+
+Market-data availability, freshness and coverage depend on Yahoo Finance and its rate limits. The interface displays provider timestamps and does not substitute sample values or generated news when data is missing. Paper orders are simulated only.
 
 ### Project Workflow
 The application follows a real-time data streaming architecture:
@@ -77,10 +84,10 @@ The application follows a real-time data streaming architecture:
   - [ ] Chart download functionality
 - [ ] Technical indicator dropdown menu with TA-Lib integration
 - [ ] Simple Moving Average (SMA) overlay on candlestick charts
-- [ ] Theme switcher (Light/Dark mode)
+- [x] Theme switcher (Light/Dark mode)
 
 ### Technical Analysis Tools
-- [ ] Integration with more TA-Lib indicators
+- [x] Integration with more TA-Lib indicators
 - [ ] Custom indicator settings
 - [ ] Multiple indicator overlay support
 - [ ] Save and load indicator configurations

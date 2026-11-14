@@ -18,10 +18,23 @@ def initialize_database():
     )
     db["positions"].create_index([("account_id", ASCENDING)])
     db["funds"].create_index([("account_id", ASCENDING)], unique=True)
+    db["price_alerts"].create_index([("account_id", ASCENDING), ("created_at", -1)])
+    db["price_alerts"].create_index([("status", ASCENDING), ("symbol", ASCENDING)])
+    db["price_alerts"].create_index(
+        [
+            ("account_id", ASCENDING),
+            ("symbol", ASCENDING),
+            ("direction", ASCENDING),
+            ("target_price", ASCENDING),
+        ],
+        unique=True,
+        partialFilterExpression={"status": "ACTIVE"},
+        name="active_alert_dedup",
+    )
 
     print("MongoDB connected successfully!")
     print("Database:", db.name)
-    print("Collections ready: users, orders, holdings, positions, funds")
+    print("Collections ready: users, orders, holdings, positions, funds, price_alerts")
 
 
 if __name__ == "__main__":

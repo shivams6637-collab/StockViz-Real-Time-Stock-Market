@@ -3,6 +3,15 @@ import TradingInterface from './components/TradingInterface';
 import Navbar from './components/Navbar';
 import Auth from './components/Auth';
 import { api } from './services/Api';
+import DashboardOverview from './components/DashboardOverview';
+import {
+  FinancialNewsPage,
+  MarketHeatmapPage,
+  PaperTradingPage,
+  PriceAlertsPage,
+  ScreenerPage,
+  TechnicalIndicatorsPage,
+} from './components/FeaturePages';
 import './styles/App.css';
 const pageInfo = {
   Orders: {
@@ -72,7 +81,7 @@ const handleLogout = () => {
   const [error, setError] = useState('');
 
   const loadPageData = useCallback(async () => {
-    if (activePage === 'Dashboard') return;
+    if (!['Orders', 'Holdings', 'Positions', 'Funds'].includes(activePage)) return;
 
     setLoading(true);
     setError('');
@@ -169,7 +178,22 @@ const handleLogout = () => {
       />
 
       {activePage === 'Dashboard' ? (
-        <TradingInterface theme={theme} />
+        <>
+          <DashboardOverview onNavigate={navigate} />
+          <TradingInterface theme={theme} />
+        </>
+      ) : activePage === 'Indicators' ? (
+        <TechnicalIndicatorsPage />
+      ) : activePage === 'Paper Trading' ? (
+        <PaperTradingPage />
+      ) : activePage === 'Screener' ? (
+        <ScreenerPage />
+      ) : activePage === 'Price Alerts' ? (
+        <PriceAlertsPage />
+      ) : activePage === 'Heatmap' ? (
+        <MarketHeatmapPage />
+      ) : activePage === 'News' ? (
+        <FinancialNewsPage />
       ) : (
         <main className="mx-auto max-w-7xl p-4 md:p-6">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">

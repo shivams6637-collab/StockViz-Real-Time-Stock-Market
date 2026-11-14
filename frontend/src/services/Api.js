@@ -59,8 +59,45 @@ export const api = {
 
   getStocks: () => request('/api/stocks'),
 
-  getStockData: (symbol) =>
-    request(`/api/stocks/${encodeURIComponent(symbol)}`),
+  getStockData: (symbol, duration = '1d') =>
+    request(`/api/stock/${encodeURIComponent(symbol)}?duration=${encodeURIComponent(duration)}`),
+
+  getIndicators: (symbol, duration = '1d') =>
+    request(`/api/indicators/${encodeURIComponent(symbol)}?duration=${encodeURIComponent(duration)}`),
+
+  getScreener: (filters = {}) => {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== '' && value !== null && value !== undefined) params.set(key, value);
+    });
+    return request(`/api/screener?${params.toString()}`);
+  },
+
+  compareStocks: (symbols) =>
+    request(`/api/compare?symbols=${encodeURIComponent(symbols.join(','))}`),
+
+  getHeatmap: () => request('/api/heatmap'),
+
+  getNews: (symbol) =>
+    request(`/api/news${symbol ? `?symbol=${encodeURIComponent(symbol)}` : ''}`),
+
+  getPortfolio: () => request('/api/trading/portfolio'),
+
+  getTrades: () => request('/api/trading/trades'),
+
+  getAlerts: () => request('/api/alerts'),
+
+  createAlert: (body) =>
+    request('/api/alerts', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  cancelAlert: (id) =>
+    request(`/api/alerts/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  markAlertRead: (id) =>
+    request(`/api/alerts/${encodeURIComponent(id)}/read`, { method: 'POST' }),
 
   getFunds: () => request('/api/trading/funds'),
 

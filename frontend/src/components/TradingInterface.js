@@ -259,6 +259,7 @@ const TradingView = ({ theme = "dark" }) => {
       setTradeMessage(
         `${order.side} order successful: ${order.quantity} shares of ${order.symbol}.`
       );
+      window.dispatchEvent(new Event("stockviz:portfolio-updated"));
     } catch (err) {
       setTradeError(err.message || "Order place nahi ho paya.");
     } finally {
@@ -266,7 +267,7 @@ const TradingView = ({ theme = "dark" }) => {
     }
   };
   const [duration, setDuration] = useState("1d");
-  const [chartType, setChartType] = useState(ChartTypes.COLORED_BAR);
+  const [chartType, setChartType] = useState(ChartTypes.COLORED_BAR.value);
   const [companies, setCompanies] = useState([]);
   const [showDurationDropdown, setShowDurationDropdown] = useState(false);
   const durationDropdownRef = React.useRef(null);
@@ -291,6 +292,25 @@ const TradingView = ({ theme = "dark" }) => {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [indicatorData, setIndicatorData] = useState(null);
+  const [indicatorError, setIndicatorError] = useState("");
+  const [enabledIndicators, setEnabledIndicators] = useState(["SMA_20"]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setIndicatorData(null);
+    setIndicatorError("");
+    api.getIndicators(selectedSymbol, duration)
+      .then((result) => {
+        if (!cancelled) setIndicatorData(result);
+      })
+      .catch((err) => {
+        if (!cancelled) setIndicatorError(err.message || "Indicators are unavailable.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedSymbol, duration]);
 
   const fetchRequestId = React.useRef(0);
   const fetchStockData = useCallback(async () => {
@@ -562,6 +582,18 @@ const previousCandle = newHistorical[lastIndex];
   const hasSelectedStockData = stockData.symbol === selectedSymbol;
   const selectedHistorical = hasSelectedStockData ? stockData.historical : [];
   const latestCandle = selectedHistorical[selectedHistorical.length - 1];
+  const indicatorByTime = new Map(
+    (indicatorData?.points || []).map((point) => [Number(point.time), point])
+  );
+  const chartHistorical = selectedHistorical.map((candle) => ({
+    ...candle,
+    ...(indicatorByTime.get(Number(candle.time)) || {}),
+  }));
+  const toggleIndicator = (key) => {
+    setEnabledIndicators((current) =>
+      current.includes(key) ? current.filter((item) => item !== key) : [...current, key]
+    );
+  };
   const filteredWatchlist = watchlist.filter((symbol) => {
     const company = companies.find((item) => item[0] === symbol);
     const query = watchlistSearch.trim().toLowerCase();
@@ -781,12 +813,37 @@ const previousCandle = newHistorical[lastIndex];
                 {error ? "Feed issue" : loading ? "Updating" : "Market data"}
               </span>
             </div>
+            <div className="sv-indicator-toolbar" aria-label="Chart indicators">
+              <span>OVERLAYS</span>
+              {[
+                ["SMA_20", "SMA 20"],
+                ["EMA_20", "EMA 20"],
+                ["SMA_50", "SMA 50"],
+                ["BB_Upper", "Bollinger"],
+              ].map(([key, label]) => (
+                <button
+                  type="button"
+                  key={key}
+                  className={enabledIndicators.includes(key) ? "is-active" : ""}
+                  aria-pressed={enabledIndicators.includes(key)}
+                  onClick={() => toggleIndicator(key)}
+                >
+                  {label}
+                </button>
+              ))}
+              {indicatorError && <small role="status">{indicatorError}</small>}
+            </div>
             {loading && selectedHistorical.length === 0 ? (
               <div className="sv-chart-loading"><Loader className="h-5 w-5 animate-spin" /> Loading historical data</div>
             ) : selectedHistorical.length ? (
               <StockChart
-                data={selectedHistorical}
+                data={chartHistorical}
                 chartType={chartType}
+                indicatorKeys={enabledIndicators.flatMap((key) =>
+                  key === "BB_Upper"
+                    ? ["BB_Upper", "BB_Middle", "BB_Lower"]
+                    : [key]
+                )}
                 formatDate={formatDate}
                 formatPrice={formatPrice}
                 formatVolume={formatVolume}

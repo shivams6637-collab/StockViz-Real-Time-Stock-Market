@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { api } from "../services/Api";
 import {
   Activity,
   Bell,
@@ -11,6 +12,7 @@ import {
   BriefcaseBusiness,
   ChartNoAxesCombined,
   Wallet,
+  Search,
 } from "lucide-react";
 
 const pages = [
@@ -19,6 +21,12 @@ const pages = [
   { name: "Holdings", icon: BriefcaseBusiness },
   { name: "Positions", icon: ChartNoAxesCombined },
   { name: "Funds", icon: Wallet },
+  { name: "Indicators", icon: ChartNoAxesCombined },
+  { name: "Paper Trading", icon: Wallet },
+  { name: "Screener", icon: Search },
+  { name: "Price Alerts", icon: Bell },
+  { name: "Heatmap", icon: LayoutDashboard },
+  { name: "News", icon: Activity },
 ];
 
 const getMarketSession = () => {
@@ -52,6 +60,7 @@ const Navbar = ({
   });
   const [marketSession, setMarketSession] = useState(getMarketSession);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [unreadAlertCount, setUnreadAlertCount] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -97,6 +106,24 @@ const Navbar = ({
       clearInterval(sessionInterval);
     };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    const fetchAlerts = async () => {
+      try {
+        const alerts = await api.getAlerts();
+        if (active) setUnreadAlertCount(alerts.filter((alert) => alert.status === "TRIGGERED" && !alert.read_at).length);
+      } catch (error) {
+        if (active) console.warn("Alert notifications unavailable:", error.message);
+      }
+    };
+    fetchAlerts();
+    const interval = setInterval(fetchAlerts, 30000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [user?.id]);
 
   const formatIndex = (index) =>
     index?.value.toLocaleString("en-IN", {
@@ -171,11 +198,12 @@ const Navbar = ({
           </button>
           <button
             type="button"
-            aria-label="Notifications"
-            onClick={() => window.alert("No new notifications.")}
+            aria-label={`Price alerts${unreadAlertCount ? `, ${unreadAlertCount} unread` : ""}`}
+            onClick={() => onNavigate?.("Price Alerts")}
             className="sv-icon-button"
           >
             <Bell size={17} />
+            {unreadAlertCount > 0 && <span className="sv-notification-count">{unreadAlertCount > 99 ? "99+" : unreadAlertCount}</span>}
           </button>
 
           <div className="relative">

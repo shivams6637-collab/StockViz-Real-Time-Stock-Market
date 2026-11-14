@@ -1,8 +1,7 @@
 import React from "react";
 import {
-  LineChart,
+  ComposedChart,
   Line,
-  BarChart,
   Bar,
   XAxis,
   YAxis,
@@ -164,6 +163,7 @@ const CustomBar = (props) => {
 const StockChart = ({
   data = [],
   chartType,
+  indicatorKeys = [],
   formatDate,
   formatPrice,
   formatVolume,
@@ -202,12 +202,33 @@ const StockChart = ({
       strokeOpacity={0.75}
     />
   );
+  const indicatorColors = {
+    SMA_20: "#f5b942",
+    EMA_20: "#b28dff",
+    SMA_50: "#fb7185",
+    BB_Upper: "#35c9a5",
+    BB_Middle: "#94a3b8",
+    BB_Lower: "#35c9a5",
+  };
+  const indicatorLines = indicatorKeys.map((key) => (
+    <Line
+      key={key}
+      type="monotone"
+      dataKey={key}
+      name={key.replace("_", " ")}
+      stroke={indicatorColors[key] || "#f5b942"}
+      strokeWidth={1.5}
+      dot={false}
+      isAnimationActive={false}
+      connectNulls={false}
+    />
+  ));
 
   const getChart = () => {
     switch (chartType) {
       case ChartTypes.COLORED_BAR.value:
         return (
-          <BarChart data={data} margin={{ top: 12, right: 18, left: 8, bottom: 4 }} barCategoryGap={2}>
+          <ComposedChart data={data} margin={{ top: 12, right: 18, left: 8, bottom: 4 }} barCategoryGap={2}>
             {grid}
             <XAxis
               dataKey="time"
@@ -231,12 +252,13 @@ const StockChart = ({
               isAnimationActive={false}
               maxBarSize={14}
             />
-          </BarChart>
+            {indicatorLines}
+          </ComposedChart>
         );
 
       case ChartTypes.BAR.value:
         return (
-          <BarChart data={data} margin={{ top: 12, right: 18, left: 8, bottom: 4 }}>
+          <ComposedChart data={data} margin={{ top: 12, right: 18, left: 8, bottom: 4 }}>
             {grid}
             <XAxis
               dataKey="time"
@@ -260,12 +282,13 @@ const StockChart = ({
               isAnimationActive={false}
               maxBarSize={18}
             />
-          </BarChart>
+            {indicatorLines}
+          </ComposedChart>
         );
 
       default:
         return (
-          <LineChart data={data} margin={{ top: 12, right: 18, left: 8, bottom: 4 }}>
+          <ComposedChart data={data} margin={{ top: 12, right: 18, left: 8, bottom: 4 }}>
             {grid}
             <XAxis
               dataKey="time"
@@ -296,7 +319,8 @@ const StockChart = ({
               }}
               isAnimationActive={false}
             />
-          </LineChart>
+            {indicatorLines}
+          </ComposedChart>
         );
     }
   };

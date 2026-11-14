@@ -10,11 +10,11 @@ class TechnicalAnalysis:
             indicators = {}
 
             # Convert to numpy arrays for TA-Lib
-            close = df['Close'].values
-            high = df['High'].values
-            low = df['Low'].values
-            open_price = df['Open'].values  # Fixed: was using built-in 'open' function
-            volume = df['Volume'].values
+            close = df['Close'].to_numpy(dtype=np.float64)
+            high = df['High'].to_numpy(dtype=np.float64)
+            low = df['Low'].to_numpy(dtype=np.float64)
+            open_price = df['Open'].to_numpy(dtype=np.float64)
+            volume = df['Volume'].to_numpy(dtype=np.float64)
 
             # Moving Averages
             indicators['SMA_20'] = talib.SMA(close, timeperiod=20)

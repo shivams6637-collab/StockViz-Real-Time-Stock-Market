@@ -25,6 +25,8 @@ FastAPI Backend (localhost:8001)
 - `frontend/src/components/ChartTypeSelector.js` — chart-type selection.
 - `frontend/src/components/Auth.js` — authentication interface.
 - `frontend/src/services/Api.js` — API service.
+- `frontend/src/components/FeaturePages.js` — detailed indicator, paper trading, screener/comparison, alerts, heatmap and news views.
+- `frontend/src/components/DashboardOverview.js` — summary cards and feature shortcuts above the existing trading terminal.
 
 ## Backend Components
 
@@ -35,6 +37,9 @@ FastAPI Backend (localhost:8001)
 - `backend/api/mongo_trading_db.py` — trading persistence.
 - `backend/database/mongo_db.py` — database connection.
 - `backend/indicators/technical_analysis.py` — technical-analysis module.
+- `backend/api/market_features.py` — daily quote normalization/cache for screeners, comparison, portfolio valuation and heatmap.
+
+The existing market-data manager remains in `backend/api/main.py` and is shared with new routes rather than replaced. The supported symbol universe is the existing curated NSE catalog; quote visibility is provider-dependent and an unavailable quote is not filled with a synthetic value. The heatmap uses an equal-weighted average of available constituent daily returns, not an exchange index calculation.
 
 ## Typical Data Flow
 
